@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Security ALPR Dashboard — Monitor vehicle access, manage authorized plates, and view entry logs in real time.">
+    <title>Smart Security — ALPR Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">🛡️</div>
+            <h1 class="logo-text">SmartSec</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-btn active" data-section="dashboard" id="nav-dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button class="nav-btn" data-section="plates" id="nav-plates">
+                <span class="nav-icon">🚗</span>
+                <span class="nav-label">Plates</span>
+            </button>
+            <button class="nav-btn" data-section="logs" id="nav-logs">
+                <span class="nav-icon">📋</span>
+                <span class="nav-label">Entry Logs</span>
+            </button>
+            <button class="nav-btn" data-section="analytics" id="nav-analytics">
+                <span class="nav-icon">📈</span>
+                <span class="nav-label">Analytics</span>
+            </button>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="server-status" id="server-status-indicator">
+                <span class="status-dot offline"></span>
+                <span class="status-label">Server Offline</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+        <!-- ===== HEADER BAR ===== -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menu-toggle">☰</button>
+                <h2 class="page-title" id="page-title">Dashboard</h2>
+            </div>
+            <div class="topbar-right">
+                <span class="clock" id="live-clock"></span>
+            </div>
+        </header>
+
+        <!-- ===== SECTION: DASHBOARD ===== -->
+        <section class="content-section active" id="section-dashboard">
+
+            <!-- Live Status Banner -->
+            <div class="live-status-card" id="live-status-card">
+                <div class="live-status-pulse"></div>
+                <div class="live-status-info">
+                    <span class="live-status-label">System Status</span>
+                    <span class="live-status-text" id="live-status-text">WAITING...</span>
+                </div>
+                <div class="live-status-plate" id="live-status-plate">—</div>
+                <div class="live-status-time" id="live-status-time">—</div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card" id="stat-total-plates">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-val-plates">0</span>
+                        <span class="stat-label">Authorized Plates</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="stat-today-entries">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-val-today">0</span>
+                        <span class="stat-label">Today's Entries</span>
+                    </div>
+                </div>
+                <div class="stat-card granted" id="stat-granted">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-val-granted">0</span>
+                        <span class="stat-label">Total Granted</span>
+                    </div>
+                </div>
+                <div class="stat-card denied" id="stat-denied">
+                    <div class="stat-icon">🚫</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-val-denied">0</span>
+                        <span class="stat-label">Total Denied</span>
+                    </div>
+                </div>
+                <div class="stat-card parking" id="stat-parking">
+                    <div class="stat-icon">🅿️</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-val-parking">0</span>
+                        <span class="stat-label">Cars in Lot</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gate & Parking Controls -->
+            <div class="card control-card">
+                <div class="card-header">
+                    <h3>Manual Gate Control & Parking</h3>
+                </div>
+                <div class="control-card-body" style="padding: 24px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 1.8rem;">🚘</span>
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.04em;">Cars in Parking</div>
+                            <div style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary);" id="control-val-parking">0</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-reset" id="btn-reset-parking" style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; transition: all var(--transition-fast);">
+                            🔄 Reset Counter
+                        </button>
+                        <button class="btn btn-primary" id="btn-manual-open" style="background: var(--accent-indigo); border: none; color: white; padding: 10px 20px; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all var(--transition-fast); box-shadow: 0 4px 12px rgba(129, 140, 248, 0.25);">
+                            🔓 Open Gate Manually
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Recent Activity</h3>
+                    <span class="badge" id="recent-count">0</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table" id="recent-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Plate</th>
+                                <th>Confidence</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-table-body">
+                            <tr><td colspan="4" class="empty-state">No entries yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECTION: PLATES ===== -->
+        <section class="content-section" id="section-plates">
+
+            <!-- Add Plate Form -->
+            <div class="card form-card">
+                <div class="card-header">
+                    <h3>Add New Authorized Plate</h3>
+                </div>
+                <form class="plate-form" id="add-plate-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="input-left">Left Numbers</label>
+                            <input type="text" id="input-left" placeholder="e.g. 14209" required maxlength="5" pattern="\d{1,5}">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-letter">Arabic Letter</label>
+                            <select id="input-letter" required>
+                                <option value="">Select...</option>
+                                <option value="أ">أ (A)</option>
+                                <option value="ب">ب (B)</option>
+                                <option value="و">و (W)</option>
+                                <option value="د">د (D)</option>
+                                <option value="ه">ه (H)</option>
+                                <option value="ج">ج (J)</option>
+                                <option value="ز">ز (Z)</option>
+                                <option value="ط">ط (T)</option>
+                                <option value="ي">ي (Y)</option>
+                                <option value="ك">ك (K)</option>
+                                <option value="ل">ل (L)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-right">Right Numbers</label>
+                            <input type="text" id="input-right" placeholder="e.g. 40" required maxlength="2" pattern="\d{1,2}">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-owner">Owner Name</label>
+                            <input type="text" id="input-owner" placeholder="Optional">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="btn-add-plate">+ Add Plate</button>
+                    <div class="form-msg" id="form-msg"></div>
+                </form>
+            </div>
+
+            <!-- Plates List -->
+            <div class="card">
+                <div class="card-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <h3>Authorized Plates</h3>
+                        <span class="badge" id="plates-count">0</span>
+                    </div>
+                    <button class="btn btn-outline btn-sm" id="btn-export-plates">📥 Export Excel/CSV</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table" id="plates-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Left</th>
+                                <th>Letter</th>
+                                <th>Right</th>
+                                <th>Owner</th>
+                                <th>Added</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="plates-table-body">
+                            <tr><td colspan="7" class="empty-state">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECTION: LOGS ===== -->
+        <section class="content-section" id="section-logs">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Full Entry Log</h3>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-outline btn-sm" id="btn-export-logs">📥 Export Excel/CSV</button>
+                        <button class="btn btn-outline btn-sm" id="btn-refresh-logs">↻ Refresh</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table" id="logs-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Time</th>
+                                <th>Plate</th>
+                                <th>Confidence</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body">
+                            <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECTION: ANALYTICS ===== -->
+        <section class="content-section" id="section-analytics">
+
+            <!-- Row 1: Donut + Hourly Bar -->
+            <div class="charts-grid">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3>Access Breakdown</h3>
+                    </div>
+                    <div class="chart-container chart-container-sm">
+                        <canvas id="chart-ratio"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3>Hourly Traffic Distribution</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-hourly"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Daily Trend -->
+            <div class="card chart-card">
+                <div class="card-header">
+                    <h3>Daily Trend (Last 7 Days)</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-daily"></canvas>
+                </div>
+            </div>
+
+            <!-- Row 3: Top Plates Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Top Detected Plates</h3>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table" id="top-plates-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Plate</th>
+                                <th>Total</th>
+                                <th>Granted</th>
+                                <th>Denied</th>
+                                <th>Last Seen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-plates-body">
+                            <tr><td colspan="6" class="empty-state">No data yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

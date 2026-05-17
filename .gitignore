@@ -1,0 +1,23 @@
+# Virtual environments
+backend/env/
+env/
+venv/
+.env
+
+# Python cache
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# SQLite Database
+backend/parking.db
+*.db
+*.db-journal
+
+# Local backups
+*.backup
+
+# IDE configurations
+.vscode/
+.idea/
